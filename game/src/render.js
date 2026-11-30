@@ -2,7 +2,8 @@
 // fighters drawn as distinct silhouettes, the HUD, hit sparks, damage
 // numbers, banners and the title and match-end screens. Pure canvas 2D.
 
-import { FIELD, FIGHTER, MOVES, ROUNDS_TO_WIN } from './config.js';
+import { FIELD, FIGHTER, FIGHTERS, ROUNDS_TO_WIN } from './config.js';
+import { moveFor, moveListLines } from './moves.js';
 import { PHASE_FIGHT, PHASE_INTRO, PHASE_MATCH_END, PHASE_ROUND_END } from './world.js';
 
 const TAU = Math.PI * 2;
@@ -260,7 +261,7 @@ function drawFighter(ctx, f, match) {
 
 // How far the striking limb extends, from the move's phase (0..1).
 function attackPose(f) {
-  const move = MOVES[f.move];
+  const move = moveFor(f.def, f.move);
   const total = move.startup + move.active + move.recover;
   const p = Math.min(1, f.moveTime / total);
   const inWindow = f.moveTime >= move.startup && f.moveTime <= move.startup + move.active;
@@ -294,7 +295,7 @@ function drawSparks(ctx, match) {
 
 function drawFloats(ctx, match) {
   ctx.textAlign = 'center';
-  ctx.font = 'bold 20px sans-serif';
+  ctx.font = 'bold 24px sans-serif';
   match.floats.forEach((f) => {
     ctx.globalAlpha = Math.min(1, f.life * 2);
     ctx.fillStyle = f.color;
@@ -419,14 +420,24 @@ function drawTitle(ctx, ui) {
   // Mode buttons (clickable; also keys 1 and 2).
   button(ctx, 250, 290, 200, 58, '1 — 2 PLAYERS', ui.hover === 'versus');
   button(ctx, 510, 290, 200, 58, '2 — VS CPU', ui.hover === 'cpu');
+  // CPU difficulty (key 3, or click this line): easy / normal / hard.
+  ctx.fillStyle = ui.hover === 'difficulty' ? '#ffd23e' : 'rgba(255,255,255,0.85)';
+  ctx.font = 'bold 15px sans-serif';
+  ctx.fillText(`3 — CPU difficulty: ${String(ui.difficulty || 'normal').toUpperCase()} (press 3 or click to change)`, 480, 372);
   ctx.fillStyle = 'rgba(255,255,255,0.8)';
   ctx.font = '15px sans-serif';
-  ctx.fillText('P1: A/D move · W jump · S block · F jab · G heavy · H special · Q dash', 480, 390);
-  ctx.fillText('P2: ←/→ move · ↑ jump · ↓ block · , jab · . heavy · / special · double-tap dash', 480, 414);
-  ctx.fillText('H — help   ·   M — mute   ·   R — restart match', 480, 438);
+  ctx.fillText('P1: A/D move · W jump · S block · F jab · G heavy · H special · Q dash', 480, 396);
+  ctx.fillText('P2: ←/→ move · ↑ jump · ↓ block · , jab · . heavy · / special · double-tap dash', 480, 418);
+  ctx.fillText('H — help   ·   M — mute   ·   R — restart match', 480, 440);
+  // The movelist, so the matchup reads before the first round.
+  ctx.font = '13px sans-serif';
+  ctx.textAlign = 'left';
+  moveListLines(FIGHTERS[0]).forEach((line, i) => ctx.fillText(line, 60, 460 + i * 16));
+  moveListLines(FIGHTERS[1]).forEach((line, i) => ctx.fillText(line, 540, 460 + i * 16));
+  ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(255,255,255,0.55)';
   ctx.font = '13px sans-serif';
-  ctx.fillText('An original game: no borrowed characters, art or music. Sound is synthesised live.', 480, 500);
+  ctx.fillText('An original game: no borrowed characters, art or music. Sound is synthesised live.', 480, 530);
 }
 
 function button(ctx, x, y, w, h, label, hover) {
@@ -455,22 +466,26 @@ function drawMatchEnd(ctx, match) {
 
 function drawHelp(ctx) {
   ctx.fillStyle = 'rgba(10, 6, 18, 0.88)';
-  ctx.fillRect(140, 90, 680, 360);
+  ctx.fillRect(140, 70, 680, 400);
   ctx.strokeStyle = '#ffd23e';
   ctx.lineWidth = 2;
-  ctx.strokeRect(140, 90, 680, 360);
+  ctx.strokeRect(140, 70, 680, 400);
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffd23e';
   ctx.font = 'bold 24px sans-serif';
-  ctx.fillText('How to play', 170, 130);
+  ctx.fillText('How to play', 170, 110);
   ctx.fillStyle = '#ffffff';
   ctx.font = '16px sans-serif';
   const lines = [
-    'Jab is fast with short reach. Heavy kick reaches far but recovers slowly —',
-    'jump it or block it, then punish. Special costs 50 meter and launches.',
+    'Kiko (fast, short reach): Ember Jab, Fox Tail Sweep, Rising Flame —',
+    'an uppercut that launches. Sora (slow, long reach): Crane Peck, Gale',
+    'Kick, Cyclone Strike — a spinning blow that hurls the foe across the roof.',
+    'Jab is fast with short reach. Heavy reaches far but recovers slowly —',
+    'jump it or block it, then punish. Special costs 50 meter and hits hard.',
     'Blocking stops almost all damage; you cannot block in the air.',
     'Hits freeze the action for a few frames and build meter. Watch the',
     'round timer: if it runs out, the fighter with more health wins the round.',
+    'VS CPU has three difficulties — press 3 on the title screen to change it.',
     '',
     'P1 (Kiko): A/D move, W jump, S block, F jab, G heavy, H special, Q dash.',
     'P2 (Sora): arrows move/jump/block, comma jab, period heavy, slash special,',
@@ -478,5 +493,5 @@ function drawHelp(ctx) {
     '',
     'Press H to close this help. R restarts the match.',
   ];
-  lines.forEach((line, i) => ctx.fillText(line, 170, 162 + i * 24));
+  lines.forEach((line, i) => ctx.fillText(line, 170, 142 + i * 22));
 }

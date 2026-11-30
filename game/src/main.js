@@ -1,11 +1,11 @@
 // Ember Clash — the entry point: the game loop, the screens (title, fight,
 // help, match end), and the wiring between input, world, AI, sound and
-// rendering. Also the screenshot mode: ?shot=title|fight|ko renders one
+// rendering. Also the screenshot mode: ?shot=title|fight|ko|special renders one
 // deterministic scene and stops, so a screenshot is a real frame of the game.
 
 import { FIELD, STEP } from './config.js';
 import { PHASE_FIGHT, PHASE_MATCH_END, emptyIntent, makeMatch, startMatch, step } from './world.js';
-import { cpuIntent, makeBrain } from './ai.js';
+import { cpuIntent, DIFFICULTIES, makeBrain } from './ai.js';
 import { drawGame } from './render.js';
 import { attachInput, makeInput, readIntents, titleClick, titleHover } from './input.js';
 import { makeAudio, sfx, sfxForLog, unlockAudio } from './audio.js';
@@ -21,9 +21,9 @@ const seed = Number(params.get('seed') || '7');
 
 const audio = makeAudio();
 const input = makeInput();
-const ui = { screen: shotName ? 'shot' : 'title', hover: null, showHelp: false };
+const ui = { screen: shotName ? 'shot' : 'title', hover: null, showHelp: false, difficulty: 'normal' };
 let match;
-let brains = [makeBrain(), makeBrain()];
+let brains = [makeBrain(), makeBrain('normal')];
 let time = 0;
 let lastLog = 0;
 
@@ -42,12 +42,18 @@ function announce(text) {
 
 function newMatch(mode) {
   match = makeMatch((seed + Math.floor(Math.random() * 100000)) >>> 0, mode);
-  brains = [makeBrain(), makeBrain()];
+  brains = [makeBrain(), makeBrain(ui.difficulty)];
   startMatch(match);
   ui.screen = 'fight';
   ui.showHelp = false;
   sfx.round(audio);
-  announce(`Round 1. ${match.fighters[0].def.name} versus ${match.fighters[1].def.name}.`);
+  announce(`Round 1. ${match.fighters[0].def.name} versus ${match.fighters[1].def.name}. CPU difficulty ${ui.difficulty}.`);
+}
+
+function cycleDifficulty() {
+  const next = DIFFICULTIES[(DIFFICULTIES.indexOf(ui.difficulty) + 1) % DIFFICULTIES.length];
+  ui.difficulty = next;
+  announce(`CPU difficulty ${next}.`);
 }
 
 function onAction(code) {
@@ -58,6 +64,7 @@ function onAction(code) {
   if (ui.screen === 'title') {
     if (code === 'Digit1') { sfx.select(audio); newMatch('versus'); }
     if (code === 'Digit2') { sfx.select(audio); newMatch('cpu'); }
+    if (code === 'Digit3') { sfx.select(audio); cycleDifficulty(); }
     return;
   }
   if (ui.screen === 'fight' && match.phase === PHASE_MATCH_END && (code === 'KeyR' || code === 'Enter')) {
@@ -76,6 +83,7 @@ function tick() {
     const clicked = titleClick(input);
     if (clicked === 'versus') { sfx.select(audio); newMatch('versus'); }
     else if (clicked === 'cpu') { sfx.select(audio); newMatch('cpu'); }
+    else if (clicked === 'difficulty') { sfx.select(audio); cycleDifficulty(); }
     if (!match) {
       match = makeMatch(seed, 'versus');
       startMatch(match);

@@ -2,7 +2,8 @@
 // rounds and the match. No drawing here, no input here: step() takes the two
 // fighters' intents for one fixed tick and advances the world.
 
-import { FIELD, FIGHTER, FIGHTERS, MOVES, ROUND_TIME, ROUNDS_TO_WIN, SPAWNS, STEP } from './config.js';
+import { FIELD, FIGHTER, FIGHTERS, ROUND_TIME, ROUNDS_TO_WIN, SPAWNS, STEP } from './config.js';
+import { moveFor } from './moves.js';
 import { makeRng } from './random.js';
 
 export const PHASE_INTRO = 'intro';
@@ -74,7 +75,7 @@ export function emptyIntent() {
   return { move: 0, jump: false, block: false, jab: false, heavy: false, special: false, dash: 0 };
 }
 
-function moveDef(name) { return MOVES[name]; }
+function moveDef(fighter, name) { return moveFor(fighter.def, name); }
 
 // Does attacker's active hitbox overlap defender right now?
 function attackHits(att, def, move) {
@@ -102,14 +103,15 @@ function landHit(match, att, def, move) {
   if (isBlock) {
     def.state = 'block';
     def.hitTime = 0.12;
-    spawnSparks(match, def.x - def.facing * 30, def.y + 80, 6, '#9fd8ff');
+    spawnSparks(match, def.x - def.facing * 30, def.y + 80, 10, '#9fd8ff');
     match.log.push(`${def.def.name} blocks`);
   } else {
     def.state = 'hit';
     def.hitTime = move.damage >= 20 ? 0.45 : 0.3;
     def.vx = att.facing * move.pushback;
     if (move.launch) def.vy = move.launch;
-    spawnSparks(match, def.x, def.y + 70, 12, att.def.accent);
+    spawnSparks(match, def.x, def.y + 70, 22, att.def.accent);
+    spawnSparks(match, def.x, def.y + 70, 4, '#ffffff');
     match.shake = Math.max(match.shake, move.damage >= 20 ? 9 : 5);
     match.log.push(`${att.def.name} lands ${move.name}`);
   }
@@ -130,7 +132,7 @@ function spawnSparks(match, x, y, count, color) {
     match.sparks.push({
       x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed - 60,
       life: 0.25 + match.rng() * 0.25, maxLife: 0.5, color,
-      size: 2 + match.rng() * 4,
+      size: 3 + match.rng() * 5,
     });
   }
 }
@@ -229,7 +231,7 @@ function stepFighter(match, me, foe, intent, dt) {
     if (me.hitTime <= 0 && me.y === 0) me.state = 'idle';
   } else if (me.state === 'attack') {
     me.moveTime += dt;
-    const move = moveDef(me.move);
+    const move = moveDef(me, me.move);
     const total = move.startup + move.active + move.recover;
     if (!me.hasHit && me.moveTime >= move.startup && me.moveTime <= move.startup + move.active) {
       if (attackHits(me, foe, move)) {

@@ -100,6 +100,7 @@ export function titleHover(input) {
   const { x, y } = input.mouse;
   if (x >= 250 && x <= 450 && y >= 290 && y <= 348) return 'versus';
   if (x >= 510 && x <= 710 && y >= 290 && y <= 348) return 'cpu';
+  if (x >= 265 && x <= 695 && y >= 356 && y <= 384) return 'difficulty';
   return null;
 }
 export function titleClick(input) {

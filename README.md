@@ -10,21 +10,28 @@ Chrome and fight on one keyboard, or against the CPU.
 
 **The fighters:** Kiko the Ember Fox (fast, close-range jab combos, fire
 uppercut) versus Sora the Gale Crane (long reach, heavy kicks, wind strike).
-First to win 2 rounds takes the match.
+First to win 2 rounds takes the match. Each fighter has their own three
+moves — same buttons, different reach, damage and recovery, so the matchup
+has to be learned:
 
-**Controls — Player 1 (Ember Fox):** A / D move, W jump, S block, F jab,
-G heavy kick, H special (needs 50 meter), Q dash.
-**Controls — Player 2 (Gale Crane):** ← / → move, ↑ jump, ↓ block,
-`,` jab, `.` heavy kick, `/` special. Dash is double-tap ← / →.
+| Fighter | Jab | Heavy | Special (50 meter) |
+| --- | --- | --- | --- |
+| Kiko the Ember Fox | Ember Jab — 6 dmg, reach 74, very fast | Fox Tail Sweep — 11 dmg, reach 98 | Rising Flame — 22 dmg, launches the foe into the air |
+| Sora the Gale Crane | Crane Peck — 5 dmg, reach 92 | Gale Kick — 14 dmg, reach 124, slow recovery | Cyclone Strike — 20 dmg, hurls the foe across the roof |
 
 **Modes:** local 2-player versus, or versus CPU (press 1 for 2P, 2 for CPU
-on the title screen, or click). R restarts a match, M mutes sound.
+on the title screen, or click). The CPU comes in three difficulties —
+easy, normal, hard — press 3 on the title screen (or click the difficulty
+line) to change it; a harder CPU re-plans faster, attacks and blocks more,
+and jumps slow heavies. R restarts a match, M mutes sound.
 
 **What makes a fight:** jabs are fast with short reach; heavy kicks reach
 farther but recover slowly; specials cost meter and launch; blocking stops
 chip damage; hits freeze the action for a few frames, throw sparks and shake
 the screen. Health bars, a 60-second round timer, round pips and a K.O.
-banner are all on screen.
+banner are all on screen. The screenshots in `screenshots/` are real frames
+of the game: the cover is a mid-fight hit, then the K.O., the special, and
+the title screen with the full movelist.
 
 ## Run it
 
